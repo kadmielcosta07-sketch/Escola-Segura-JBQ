@@ -1,0 +1,387 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Escola Segura" />
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Escola Segura — Decisões na Escola</title>
+  <style>
+    :root{ --bg:#000; --card:#111; --ink:#fff; --muted:#b8b8b8; --brand:#FFD400; --stroke:#222; --focus:#7aa6ff; }
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji','Segoe UI Emoji';line-height:1.6;-webkit-font-smoothing:antialiased}
+    .container{max-width:920px;margin:0 auto;padding:clamp(12px,2.5vw,24px)}
+    header{display:grid;gap:8px;justify-items:center;margin-bottom:12px}
+    h1{margin:8px 0 0;color:var(--brand);text-align:center;font-weight:800;letter-spacing:.2px;font-size:clamp(1.6rem,3.2vw,2.4rem)}
+    .subtitle{color:var(--muted);text-align:center;font-size:clamp(0.95rem,2.3vw,1.05rem)}
+    .card{background:var(--card);border:1px solid var(--stroke);border-radius:16px;padding:clamp(14px,2.2vw,20px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .pill{display:inline-block;padding:6px 10px;border:1px solid var(--stroke);border-radius:999px;color:var(--muted);font-size:.9rem}
+    .q-title{font-size:clamp(1.1rem,2.7vw,1.35rem);margin:2px 0 8px;font-weight:700}
+    .label{color:var(--muted);font-size:.95rem;margin-bottom:4px}
+    .box{background:#0b0b0b;border:1px solid var(--stroke);border-radius:12px;padding:12px}
+    .solution{font-weight:600}
+    .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+    button{appearance:none;border:1px solid var(--stroke);background:#0b0b0b;color:var(--ink);border-radius:12px;padding:14px 16px;font-size:1rem;font-weight:700;cursor:pointer;transition:.2s transform,.2s background,.2s border-color;min-height:52px}
+    button:hover{transform:translateY(-1px)}
+    button:focus{outline:3px solid var(--focus);outline-offset:2px}
+    .btn-next{grid-column:1/-1;background:#151515;border-color:#2a2a2a}
+    .btn-primary{background:#222;border-color:#2f2f2f}
+    .progress{height:8px;background:#0a0a0a;border:1px solid var(--stroke);border-radius:999px;overflow:hidden}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,var(--brand),#ffaa00)}
+    .feedback{margin-top:14px;display:none}
+    .feedback.show{display:block}
+    .feedback .tag{display:inline-block;border-radius:999px;padding:4px 8px;font-weight:800;font-size:.85rem;margin-bottom:6px}
+    .ok{background:rgba(29,185,84,.15);color:#89f9b5;border:1px solid rgba(29,185,84,.35)}
+    .no{background:rgba(255,82,82,.15);color:#ffb3b3;border:1px solid rgba(255,82,82,.35)}
+    .explain{background:#0b0b0b;border:1px solid var(--stroke);border-radius:12px;padding:10px}
+    footer{margin-top:14px;color:var(--muted);font-size:.9rem;text-align:center}
+    .end{display:none;gap:12px;justify-items:center}
+    .end h2{color:var(--brand);margin:4px 0 0;font-size:clamp(1.2rem,2.8vw,1.6rem)}
+    .score{font-weight:800}
+    .share-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+    .small{font-size:.92rem;color:var(--muted)}
+    @media (max-width:520px){ .btns{grid-template-columns:1fr} }
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+    /* Tela inicial (formulário) */
+    .start{display:grid;gap:10px;justify-items:stretch;margin-bottom:12px}
+    .row{display:grid;gap:8px}
+    .input{width:100%;padding:14px 12px;border-radius:12px;border:1px solid var(--stroke);background:#0b0b0b;color:var(--ink);font-size:1rem}
+    .hint{color:var(--muted);font-size:.9rem}
+
+    /* Resultados (planilha) */
+    .results{display:none}
+    table{width:100%;border-collapse:collapse;border:1px solid var(--stroke);background:#0b0b0b;border-radius:12px;overflow:hidden}
+    th, td{padding:10px;border-bottom:1px solid #1b1b1b;text-align:left;font-size:.95rem}
+    th{background:#111;color:#e6e6e6;position:sticky;top:0}
+    tr:hover td{background:#101010}
+    .tools{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="pill" aria-hidden="true">Jogo de tomada de decisão · Sem temporizador</span>
+      <h1>Escola Segura — Decisões na Escola</h1>
+      <p class="subtitle">Informe seu nome e turma para registrar seus resultados em planilha. Leia cada situação e avalie a <strong>solução proposta</strong> como <em>Verdadeiro</em> (adequada) ou <em>Falso</em> (inadequada). Após responder, você verá um feedback e uma dica de conhecimento.</p>
+    </header>
+
+    <!-- Tela inicial: identificação do jogador -->
+    <section id="startCard" class="card start" aria-live="polite">
+      <div class="row">
+        <label for="nome" class="label">Nome do(a) jogador(a) *</label>
+        <input id="nome" class="input" type="text" placeholder="Ex.: Ana Souza" autocomplete="name" required />
+      </div>
+      <div class="row">
+        <label for="turma" class="label">Turma *</label>
+        <input id="turma" class="input" type="text" placeholder="Ex.: 7º B" required />
+        <div class="hint">Essas informações aparecem na planilha de resultados ao final.</div>
+      </div>
+      <div class="row">
+        <button id="btnStart" class="btn-primary" style="padding:14px">Começar o jogo</button>
+      </div>
+    </section>
+
+    <div class="progress" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar" id="bar"></div></div>
+
+    <main class="card" id="game" aria-live="polite" style="display:none">
+      <div class="question-meta">
+        <div id="qCounter" class="pill" aria-live="polite">Questão 1 de 1</div>
+        <div class="pill"><span id="score">0</span> acertos</div>
+      </div>
+      <div class="box" id="qBox">
+        <div class="label">Situação</div>
+        <div class="q-title" id="situacao">…</div>
+        <div class="label">Solução proposta</div>
+        <div class="solution" id="solucao">…</div>
+      </div>
+      <div class="btns" role="group" aria-label="Escolha se a solução é adequada ou não">
+        <button id="btnTrue" class="btn-primary" data-val="true" aria-describedby="help1" aria-label="Marcar como solução adequada (Verdadeiro)">Verdadeiro</button>
+        <button id="btnFalse" class="btn-primary" data-val="false" aria-describedby="help1" aria-label="Marcar como solução inadequada (Falso)">Falso</button>
+        <div id="help1" class="sr-only">Verdadeiro significa que a solução é adequada; Falso significa que é inadequada.</div>
+        <button id="btnNext" class="btn-next" style="display:none" aria-label="Ir para a próxima questão">Próxima</button>
+      </div>
+      <section id="fb" class="feedback" aria-live="polite"></section>
+    </main>
+
+    <section id="end" class="end card" aria-live="polite">
+      <h2>Parabéns, você concluiu!</h2>
+      <p class="score" id="finalScore"></p>
+      <div class="share-row">
+        <button class="btn-primary" id="btnRestart">Reiniciar</button>
+        <button class="btn-primary" id="btnShare">Compartilhar</button>
+        <button class="btn-primary" id="btnCopy">Copiar link</button>
+        <button class="btn-primary" id="btnDownload">Baixar (.html)</button>
+      </div>
+      <p class="small">Dica: com o jogo publicado em HTTPS (ex.: GitHub Pages), o botão <strong>Compartilhar</strong> usa o menu nativo (Web Share API) no iOS/Android. <strong>Copiar link</strong> funciona em qualquer cenário.</p>
+    </section>
+
+    <!-- Resultados / Planilha -->
+    <section id="resultsCard" class="card results" aria-live="polite">
+      <h2 style="color:var(--brand);margin-top:0">Planilha de resultados</h2>
+      <div class="tools">
+        <button id="btnCsv" class="btn-primary">Baixar planilha (.csv)</button>
+        <button id="btnCopyCsv" class="btn-primary">Copiar CSV</button>
+        <button id="btnClear" class="btn-primary">Limpar histórico</button>
+      </div>
+      <div class="small">Os resultados ficam apenas <strong>neste navegador</strong> (localStorage). Para consolidar da turma toda, peça que cada aluno envie o arquivo CSV ou abra o jogo no projetor para registrar as tentativas.</div>
+      <div style="overflow:auto;margin-top:10px">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Data/Hora</th>
+              <th>Nome</th>
+              <th>Turma</th>
+              <th>Acertos</th>
+              <th>Total</th>
+              <th>%</th>
+              <th>Duração (s)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <p>Compatível com navegadores modernos em iOS e Android. Dica: adicione à tela inicial para experiência tipo app.</p>
+    </footer>
+  </div>
+
+  <script>
+    // ===== QUESTÕES =====
+    const questoes = [
+      {situacao: "Colegas espalham apelidos humilhantes no corredor e gravam vídeos rindo.", solucao: "Um estudante decide postar o vídeo dos agressores nas redes para expor quem praticou o bullying.", correta: false, feedback: "Expor nas redes tende a ampliar o dano e pode gerar novas agressões. É melhor guardar as evidências e acionar um adulto/coordenação para medidas seguras.", conhecimento: "Bullying pode ser presencial ou online. Guardar prints/links como evidência e buscar apoio da escola e responsáveis é mais efetivo que revidar."},
+      {situacao: "No pátio, um aluno ameaça empurrar outro contra a parede.", solucao: "Chamar imediatamente um adulto responsável (professor, inspetor) e manter distância para não se colocar em risco.", correta: true, feedback: "Priorize a segurança. Intervenções por adultos treinados reduzem o risco de escalada do conflito.", conhecimento: "Em situações de risco físico, acione a equipe escolar. Não intervenha sozinho se houver perigo."},
+      {situacao: "Mensagens ofensivas a um colega circulam no grupo da turma.", solucao: "Salvar evidências (prints), bloquear quem ofende e comunicar a coordenação ou um responsável.", correta: true, feedback: "Documentar e buscar canais oficiais aumenta a chance de uma resposta adequada e protege quem sofre ataques.", conhecimento: "Em grupos digitais, peça moderação/remoção do conteúdo e oriente colegas a não compartilhar ofensas."},
+      {situacao: "Houve vandalismo na sala e ninguém quer falar para 'proteger a turma'.", solucao: "Permanecer em silêncio mesmo que alguém esteja sendo injustamente acusado.", correta: false, feedback: "Silêncio pode sustentar injustiças. Relatar com responsabilidade ajuda a escola a agir e reparar danos.", conhecimento: "Responsabilização e reparação são parte de práticas restaurativas. Fatos claros permitem decisões justas."},
+      {situacao: "Dois colegas entram em briga e vários alunos assistem.", solucao: "Filmar e compartilhar nos grupos para 'mostrar a verdade'.", correta: false, feedback: "Divulgar violência expõe quem sofre e reforça o comportamento agressivo.", conhecimento: "Se for seguro, chame um adulto e desestimule a plateia. Registrar apenas para entregar à escola, sem divulgar."},
+      {situacao: "Um estudante sofre ofensa homofóbica em sala.", solucao: "O professor decide ignorar para 'não dar palco' aos agressores.", correta: false, feedback: "Ignorar normaliza a violência. É importante intervir, acolher a vítima e tratar o tema com a turma.", conhecimento: "Ambiente seguro exige reação educativa a ofensas, com regras claras de convivência."},
+      {situacao: "Circulam boatos difamatórios sobre uma aluna.", solucao: "Buscar um diálogo mediado (orientação/coordenação) para cessar boatos e reparar danos.", correta: true, feedback: "Mediação estruturada ajuda a interromper rumores e construir acordos.", conhecimento: "Conflitos relacionais pedem escuta, checagem de fatos e acordos de convivência."},
+      {situacao: "Colegas exigem dinheiro de um aluno para 'garantir proteção'.", solucao: "Pagar para evitar problemas e seguir a vida.", correta: false, feedback: "Ceder à extorsão mantém o ciclo de violência.", conhecimento: "Procure imediatamente um adulto responsável e a direção. Segurança e proteção vêm em primeiro lugar."},
+      {situacao: "Uma aluna recebe ameaças em mensagens privadas após denunciar ofensas.", solucao: "Contar a um adulto de confiança, salvar prints e informar a escola para providências.", correta: true, feedback: "Apoio adulto e registro facilitam medidas protetivas.", conhecimento: "Evite diálogo direto com quem ameaça. Preserve evidências e acione canais formais."},
+      {situacao: "'Brincadeiras' repetidas machucam um aluno durante a educação física.", solucao: "Levar 'na esportiva' porque é 'coisa de criança'.", correta: false, feedback: "Minimizar normaliza a agressão. Dor recorrente e humilhação não são brincadeira.", conhecimento: "Estabeleça regras de jogo seguro e pare a atividade se houver risco ou desrespeito."},
+      {situacao: "Após sofrer bullying, um estudante demonstra sinais de tristeza intensa e autoisolamento.", solucao: "Acionar a equipe de apoio da escola e conversar com a família para encaminhamento adequado.", correta: true, feedback: "Rede de apoio é essencial quando há sofrimento emocional.", conhecimento: "Acolhimento, escuta e, se necessário, encaminhamento especializado podem prevenir agravamentos."},
+      {situacao: "Perfil falso começa a ridicularizar alunos no Instagram da turma.", solucao: "Responder com xingamentos para 'defender os amigos'.", correta: false, feedback: "Revidar alimenta o ciclo de ataques e pode te envolver em consequências.", conhecimento: "Denuncie o perfil à plataforma, guarde evidências e informe a escola/responsáveis."},
+      {situacao: "Alguém comenta que um colega planeja levar objeto perigoso para a escola.", solucao: "Avisar imediatamente a direção ou um adulto responsável, sem espalhar boatos na turma.", correta: true, feedback: "Aviso rápido e direto a adultos é medida preventiva crucial.", conhecimento: "Evite compartilhar rumores. Priorize canais oficiais da escola para segurança."},
+      {situacao: "Aluno com deficiência é sistematicamente excluído de atividades em grupo.", solucao: "Organizar pares de apoio e adequações para participação plena.", correta: true, feedback: "Inclusão ativa reduz barreiras e previne violências institucionais.", conhecimento: "Planejamento inclusivo e respeito às diferenças fortalecem a convivência."},
+      {situacao: "Um comentário racista é feito em sala e provoca constrangimento.", solucao: "A escola promove atividade educativa sobre respeito e toma providências conforme regras internas.", correta: true, feedback: "Ação educativa + responsabilização adequada ajudam a prevenir reincidências.", conhecimento: "Ambientes seguros enfrentam o racismo com informação, escuta e medidas de proteção."},
+      {situacao: "Uma briga foi 'marcada' para depois da aula, e a turma está curiosa.", solucao: "Ir assistir e gravar para postar depois.", correta: false, feedback: "Assistir e divulgar incentiva a violência e coloca mais pessoas em risco.", conhecimento: "Desmobilize a plateia e busque ajuda de adultos para impedir a briga."},
+      {situacao: "Aluno leva bebida alcoólica para a escola e oferece aos colegas.", solucao: "Beber junto para 'acabar logo' e evitar confusão.", correta: false, feedback: "Participar amplia o risco e a responsabilidade.", conhecimento: "Informe um adulto responsável. Substâncias na escola exigem intervenção segura."},
+      {situacao: "Estudante reage de forma agressiva após semanas de pressão e estresse.", solucao: "Estabelecer limites com firmeza e acolher, encaminhando para apoio se necessário.", correta: true, feedback: "Combinar limites claros com acolhimento reduz novas explosões e cuida do bem-estar.", conhecimento: "Regulação emocional se aprende. Espaços de escuta e acordos ajudam toda a turma."}
+    ];
+
+    // ===== ESTADO / ELEMENTOS =====
+    let idx = 0, acertos = 0, respondida = false, startedAt = null, jogador = {nome:'', turma:''};
+
+    const startCard = document.getElementById('startCard');
+    const elNome = document.getElementById('nome');
+    const elTurma = document.getElementById('turma');
+    const btnStart = document.getElementById('btnStart');
+
+    const elSituacao = document.getElementById('situacao');
+    const elSolucao = document.getElementById('solucao');
+    const elQCounter = document.getElementById('qCounter');
+    const elScore = document.getElementById('score');
+    const elBar = document.getElementById('bar');
+    const elFB = document.getElementById('fb');
+    const btnTrue = document.getElementById('btnTrue');
+    const btnFalse = document.getElementById('btnFalse');
+    const btnNext = document.getElementById('btnNext');
+    const end = document.getElementById('end');
+    const game = document.getElementById('game');
+    const finalScore = document.getElementById('finalScore');
+    const btnRestart = document.getElementById('btnRestart');
+    const btnShare = document.getElementById('btnShare');
+    const btnCopy = document.getElementById('btnCopy');
+    const btnDownload = document.getElementById('btnDownload');
+
+    const resultsCard = document.getElementById('resultsCard');
+    const tbody = document.querySelector('#tbl tbody');
+    const btnCsv = document.getElementById('btnCsv');
+    const btnCopyCsv = document.getElementById('btnCopyCsv');
+    const btnClear = document.getElementById('btnClear');
+
+    // ===== PERSISTÊNCIA (localStorage) =====
+    const KEY_PLAYER = 'escolaSeguraJogador';
+    const KEY_RESULTS = 'escolaSeguraResultados';
+
+    function loadPlayer(){
+      try{ const j = JSON.parse(localStorage.getItem(KEY_PLAYER)||'{}'); if(j.nome) elNome.value=j.nome; if(j.turma) elTurma.value=j.turma; }catch(e){}
+    }
+    function savePlayer(){ localStorage.setItem(KEY_PLAYER, JSON.stringify(jogador)); }
+
+    function loadResults(){
+      try{ return JSON.parse(localStorage.getItem(KEY_RESULTS)||'[]'); }catch(e){ return []; }
+    }
+    function saveResults(arr){ localStorage.setItem(KEY_RESULTS, JSON.stringify(arr)); }
+
+    function renderResults(){
+      const arr = loadResults();
+      tbody.innerHTML = '';
+      arr.forEach((r,i)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${i+1}</td><td>${r.dataHora||''}</td><td>${r.nome||''}</td><td>${r.turma||''}</td><td>${r.acertos}</td><td>${r.total}</td><td>${r.percentual}</td><td>${r.duracaoSeg}</td>`;
+        tbody.appendChild(tr);
+      });
+      resultsCard.style.display = arr.length ? 'block' : 'none';
+    }
+
+    function toCSV(){
+      const arr = loadResults();
+      const header = ['Data/Hora','Nome','Turma','Acertos','Total','Percentual','Duração (s)'];
+      const rows = arr.map(r=> [r.dataHora, r.nome, r.turma, r.acertos, r.total, r.percentual, r.duracaoSeg]);
+      const csv = [header.join(','), ...rows.map(row=> row.map(v => {
+        const s = (v==null? '': String(v));
+        return s.includes(',')||s.includes('"')||s.includes('
+') ? '"'+s.replace(/"/g,'""')+'"' : s;
+      }).join(','))].join('
+');
+      return csv;
+    }
+
+    // ===== JOGO =====
+    function startGame(){
+      jogador = {nome: elNome.value.trim(), turma: elTurma.value.trim()};
+      if(!jogador.nome || !jogador.turma){ alert('Preencha Nome e Turma para começar.'); return; }
+      savePlayer();
+      startCard.style.display='none';
+      game.style.display='block';
+      idx=0; acertos=0; respondida=false; startedAt = new Date();
+      render();
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function render(){
+      const total = questoes.length;
+      if(idx >= total){
+        game.style.display = 'none';
+        end.style.display = 'grid';
+        const percent = Math.round((acertos/total)*100);
+        finalScore.textContent = `${jogador.nome} (${jogador.turma}), você acertou ${acertos} de ${total} questões (${percent}%).`;
+        elBar.style.width = '100%';
+        elBar.parentElement.setAttribute('aria-valuenow', '100');
+
+        // Registrar resultado na planilha (localStorage)
+        const duracaoSeg = Math.max(1, Math.round((new Date()-startedAt)/1000));
+        const registro = {
+          dataHora: new Date().toLocaleString(),
+          nome: jogador.nome,
+          turma: jogador.turma,
+          acertos: acertos,
+          total: total,
+          percentual: percent,
+          duracaoSeg: duracaoSeg
+        };
+        const arr = loadResults();
+        arr.push(registro);
+        saveResults(arr);
+        renderResults();
+        return;
+      }
+      respondida = false;
+      elFB.className = 'feedback';
+      elFB.innerHTML = '';
+      btnNext.style.display = 'none';
+      const q = questoes[idx];
+      elSituacao.textContent = q.situacao;
+      elSolucao.textContent = q.solucao;
+      elQCounter.textContent = `Questão ${idx+1} de ${total}`;
+      elScore.textContent = acertos;
+      const pct = Math.round(((idx)/total)*100);
+      elBar.style.width = pct + '%';
+      elBar.parentElement.setAttribute('aria-valuenow', String(pct));
+      btnTrue.disabled = false; btnFalse.disabled = false;
+    }
+
+    function responder(valor){
+      if(respondida) return;
+      respondida = true;
+      const q = questoes[idx];
+      const certo = (valor === q.correta);
+      if(certo) acertos++;
+      elScore.textContent = acertos;
+      btnTrue.disabled = true; btnFalse.disabled = true;
+      btnNext.style.display = 'block';
+
+      const tag = `<span class="tag ${certo ? 'ok' : 'no'}">${certo ? 'Correto' : 'Incorreto'}</span>`;
+      const explic = `<div class="explain"><strong>Por quê?</strong> ${q.feedback}</div>`;
+      const dica = `<div class="explain" style="margin-top:8px"><strong>Conhecimento:</strong> ${q.conhecimento}</div>`;
+      elFB.innerHTML = tag + explic + dica;
+      elFB.classList.add('show');
+    }
+
+    // ===== EVENTOS =====
+    btnStart.addEventListener('click', startGame);
+    btnTrue.addEventListener('click', () => responder(true));
+    btnFalse.addEventListener('click', () => responder(false));
+    btnNext.addEventListener('click', () => { idx++; render(); btnNext.scrollIntoView({behavior:'smooth', block:'center'}); });
+
+    // Compartilhar nativo (iOS/Android) com HTTPS
+    btnShare.addEventListener('click', async () => {
+      const shareData = { title: document.title, text: 'Jogue Escola Segura — Decisões na Escola', url: window.location.href };
+      if(navigator.share){ try{ await navigator.share(shareData); }catch(e){} } else { btnCopy.click(); }
+    });
+
+    // Copiar link
+    btnCopy.addEventListener('click', async () => {
+      const url = window.location.href;
+      try { await navigator.clipboard.writeText(url); btnCopy.textContent = 'Link copiado!'; setTimeout(()=> btnCopy.textContent = 'Copiar link', 1600); }
+      catch(e){ prompt('Copie o link:', url); }
+    });
+
+    // Baixar o próprio arquivo HTML
+    btnDownload.addEventListener('click', () => {
+      const blob = new Blob([document.documentElement.outerHTML], {type: 'text/html;charset=utf-8'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+    });
+
+    // CSV: baixar, copiar, limpar
+    btnCsv.addEventListener('click', () => {
+      const csv = toCSV();
+      const blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'resultados_escola-segura.csv';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+    });
+
+    btnCopyCsv.addEventListener('click', async () => {
+      const csv = toCSV();
+      try{ await navigator.clipboard.writeText(csv); btnCopyCsv.textContent='CSV copiado!'; setTimeout(()=>btnCopyCsv.textContent='Copiar CSV',1500); }
+      catch(e){ prompt('Copie o CSV:', csv); }
+    });
+
+    btnClear.addEventListener('click', () => {
+      if(confirm('Tem certeza que deseja limpar o histórico de resultados deste navegador?')){
+        saveResults([]); renderResults();
+      }
+    });
+
+    // Teclado: seta esquerda = Falso, seta direita = Verdadeiro, espaço = Próxima
+    document.addEventListener('keydown', (ev)=>{
+      if(game.style.display==='none') return; // só durante o jogo
+      if(end.style.display !== 'none') return;
+      if(ev.key === 'ArrowRight') btnTrue.click();
+      if(ev.key === 'ArrowLeft') btnFalse.click();
+      if(ev.key === ' ') { ev.preventDefault(); if(btnNext.style.display !== 'none') btnNext.click(); }
+    });
+
+    // Prefill do último jogador (se houver)
+    loadPlayer();
+    // Carregar planilha existente
+    renderResults();
+  </script>
+</body>
+</html>
